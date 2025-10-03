@@ -1,0 +1,21 @@
+{
+  "name": "crm-game",
+  "version": "1.0.0",
+  "description": "CRM Customer Lifetime Value Educational Game",
+  "main": "index.html",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "lint": "eslint js/*.js",
+    "lint:fix": "eslint js/*.js --fix",
+    "serve": "python3 -m http.server 8000",
+    "dev": "npm run serve"
+  },
+  "keywords": ["crm", "education", "game", "clv", "zdog"],
+  "author": "CRM Game Developer",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "eslint": "^8.50.0"
+  }
+}

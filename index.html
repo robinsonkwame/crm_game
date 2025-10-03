@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Simulator Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>CRM Customer Simulator</h1>
+            <div class="stats">
+                <div class="stat">
+                    <span class="label">Score:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat">
+                    <span class="label">Money:</span>
+                    <span id="money">$1000</span>
+                </div>
+                <div class="stat">
+                    <span class="label">Customer Satisfaction:</span>
+                    <span id="satisfaction">0%</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="game-world">
+            <canvas id="gameCanvas" width="1200" height="600"></canvas>
+            <canvas id="uiCanvas" width="1200" height="600"></canvas>
+        </div>
+        
+        <div class="controls">
+            <div class="power-ups">
+                <h3>CRM Strategies & Power-ups</h3>
+                <div class="power-up-grid" id="powerUpGrid">
+                    <!-- Power-ups will be dynamically generated -->
+                </div>
+            </div>
+            
+            <div class="customer-info">
+                <h3>Customer Analytics</h3>
+                <div id="customerInfo">
+                    <p>Select a customer to see their details...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>🎯 <strong>Goal:</strong> Maximize Customer Lifetime Value (CLV) by choosing the right CRM strategies!</p>
+            <p>💡 <strong>Tip:</strong> Different customers respond to different approaches. Calculate your ROI carefully!</p>
+        </div>
+    </div>
+    
+    <!-- Zdog library -->
+    <script src="https://cdn.jsdelivr.net/npm/zdog@1/dist/zdog.dist.min.js"></script>
+    
+    <!-- Game Scripts -->
+    <script src="js/customer.js"></script>
+    <script src="js/powerups.js"></script>
+    <script src="js/game.js"></script>
+    
+    <script>
+        // Initialize game when DOM and Zdog are ready
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check if Zdog loaded
+            if (typeof Zdog !== 'undefined') {
+                console.log('✅ Zdog loaded successfully!');
+                console.log('🎮 Starting CRM Game...');
+                window.game = new CRMGame();
+            } else {
+                console.error('❌ Zdog failed to load');
+                alert('Zdog library failed to load. Please refresh the page.');
+            }
+        });
+    </script>
+</body>
+</html>
