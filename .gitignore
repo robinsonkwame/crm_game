@@ -1,0 +1,44 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+# Env
+.env
+.env.*
+
+# Builds / bundles
+/dist/
+/build/
+/out/
+coverage/
+
+# Playwright / test artifacts
+playwright-report/
+playwright/.cache/
+playwright/.report/
+trace.zip
+traces/
+/test-results/
+
+# Logs
+*.log
+logs/
+
+# Editors/OS
+.vscode/
+.idea/
+*.swp
+
+# Others
+*.local
+*.tmp
+.tmp/
