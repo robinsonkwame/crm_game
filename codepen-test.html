@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePen Characters Test - Direct Copies</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        
+        canvas {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            cursor: grab;
+        }
+        
+        canvas:active {
+            cursor: grabbing;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            margin: 20px 0 10px 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status {
+            margin: 10px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Direct CodePen Characters</h1>
+        <p class="subtitle">Line-by-line copies of the original CodePens</p>
+        
+        <div class="canvas-container">
+            <h2 class="section-title">Individual Characters</h2>
+            <canvas id="individualCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+                <button onclick="showKirby()">Show Kirby</button>
+                <button onclick="showBear()">Show Bear</button>
+                <button onclick="showStar()">Show Star</button>
+                <button onclick="clearIndividual()">Clear</button>
+            </div>
+            <div class="status" id="individualStatus">Click buttons to test characters</div>
+        </div>
+        
+        <div class="canvas-container">
+            <h2 class="section-title">Group Test</h2>
+            <canvas id="groupCanvas" width="800" height="200"></canvas>
+            <div class="controls">
+                <button onclick="createMixedGroup()">Mixed Group (6)</button>
+                <button onclick="createAllKirby()">All Kirby (4)</button>
+                <button onclick="createAllBear()">All Bear (4)</button>
+                <button onclick="createAllStar()">All Star (4)</button>
+                <button onclick="clearGroup()">Clear</button>
+            </div>
+            <div class="status" id="groupStatus">Click buttons to test groups</div>
+        </div>
+        
+        <div class="info-panel">
+            <h3>✅ What's Fixed & Improved:</h3>
+            <ul>
+                <li><strong>Direct Copies:</strong> Code copied line-by-line from original CodePens</li>
+                <li><strong>Fixed Depth Ordering:</strong> Kirby's arms now properly appear behind his face (z: -8)</li>
+                <li><strong>Universal Depth Sorting:</strong> All characters (Kirby, Bear, Star) use `updateSort: true` for proper occlusion</li>
+                <li><strong>Zoom Parameter:</strong> Each character supports custom zoom levels for different sizes</li>
+                <li><strong>Original Animations:</strong> Star wobble, mouth scaling from CodePens</li>
+                <li><strong>Smart Sizing:</strong> Kirby 3x zoom, Bear 1.2x zoom, Star 0.8x zoom individually</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Load Zdog -->
+    <script src="https://unpkg.com/zdog@1/dist/zdog.dist.min.js"></script>
+    <!-- Load our direct CodePen copies -->
+    <script src="codepen-characters.js"></script>
+    
+    <script>
+        let individualIllustration, groupIllustration;
+        let codePenCharacters;
+        let individualCharacters = [];
+        let groupCharacters = [];
+        let animationFrame;
+        
+        // Initialize the test page
+        function init() {
+            codePenCharacters = new CodePenCharacters();
+            
+            // Setup individual character canvas
+            individualIllustration = new Zdog.Illustration({
+                element: '#individualCanvas',
+                dragRotate: true,
+                resize: true
+            });
+            
+            // Setup group canvas
+            groupIllustration = new Zdog.Illustration({
+                element: '#groupCanvas',
+                dragRotate: true,
+                resize: true
+            });
+            
+            // Start animation loop
+            animate();
+            
+            document.getElementById('individualStatus').textContent = 'Ready! Click buttons to test characters';
+            document.getElementById('groupStatus').textContent = 'Ready! Click buttons to test groups';
+        }
+        
+        function animate() {
+            // Update all individual characters
+            individualCharacters.forEach(character => {
+                codePenCharacters.updateCharacter(character, 0.016);
+            });
+            
+            // Update all group characters
+            groupCharacters.forEach(character => {
+                codePenCharacters.updateCharacter(character, 0.016);
+            });
+            
+            // Render both illustrations
+            individualIllustration.updateRenderGraph();
+            groupIllustration.updateRenderGraph();
+            
+            animationFrame = requestAnimationFrame(animate);
+        }
+        
+        function clearIndividualCanvas() {
+            individualCharacters.forEach(character => character.remove());
+            individualCharacters = [];
+        }
+        
+        function showKirby() {
+            clearIndividualCanvas();
+            // Use zoom parameter for Kirby to make it 3x larger
+            const kirby = codePenCharacters.createKirby(individualIllustration, 0, 0, { zoom: 3 });
+            // Apply zoom to the illustration for this character
+            individualIllustration.zoom = kirby.zoom;
+            individualCharacters.push(kirby);
+            document.getElementById('individualStatus').textContent = 'Kirby character loaded (3x zoom) - proper depth sorting enabled!';
+        }
+        
+        function showBear() {
+            clearIndividualCanvas();
+            // Use default zoom for Bear
+            const bear = codePenCharacters.createBear(individualIllustration, 0, 0, { zoom: 1.2 });
+            individualIllustration.zoom = bear.zoom;
+            individualCharacters.push(bear);
+            document.getElementById('individualStatus').textContent = 'Bear character loaded - excellent depth sorting and occlusion!';
+        }
+        
+        function showStar() {
+            clearIndividualCanvas();
+            // Use slightly smaller zoom for Star
+            const star = codePenCharacters.createStar(individualIllustration, 0, 0, { zoom: 0.8 });
+            individualIllustration.zoom = star.zoom;
+            individualCharacters.push(star);
+            document.getElementById('individualStatus').textContent = 'Star character loaded - wobble animation with depth sorting!';
+        }
+        
+        function clearIndividual() {
+            clearIndividualCanvas();
+            individualIllustration.zoom = 1; // Reset zoom
+            document.getElementById('individualStatus').textContent = 'Canvas cleared';
+        }
+        
+        function clearGroup() {
+            groupCharacters.forEach(character => character.remove());
+            groupCharacters = [];
+            document.getElementById('groupStatus').textContent = 'Group canvas cleared';
+        }
+        
+        function createMixedGroup() {
+            clearGroup();
+            const types = ['kirby', 'bear', 'star'];
+            const zooms = [2, 1.2, 1]; // Different zoom levels for each character type
+            for (let i = 0; i < 6; i++) {
+                const x = (i - 2.5) * 100;
+                const type = types[i % 3];
+                const zoom = zooms[i % 3];
+                const character = codePenCharacters.createRandomCharacter(groupIllustration, x, 0, { type, zoom });
+                groupCharacters.push(character);
+            }
+            document.getElementById('groupStatus').textContent = 'Mixed group created - different sizes for each character type';
+        }
+        
+        function createAllKirby() {
+            clearGroup();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const colors = ['#C25', '#E62', '#EA0', '#19F'];
+                const kirby = codePenCharacters.createKirby(groupIllustration, x, 0, { 
+                    pink: colors[i], 
+                    zoom: 1.5 // Smaller zoom for group view
+                });
+                groupCharacters.push(kirby);
+            }
+            document.getElementById('groupStatus').textContent = 'All Kirby group - different colors, proper depth sorting';
+        }
+        
+        function createAllBear() {
+            clearGroup();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const colors = ['#C25', '#E62', '#EA0', '#19F'];
+                const bear = codePenCharacters.createBear(groupIllustration, x, 0, { magenta: colors[i] });
+                groupCharacters.push(bear);
+            }
+            document.getElementById('groupStatus').textContent = 'All Bear group - different colors';
+        }
+        
+        function createAllStar() {
+            clearGroup();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const hues = [45, 120, 240, 300];
+                const star = codePenCharacters.createStar(groupIllustration, x, 0, { 
+                    starColor: `hsl(${hues[i]}, 100%, 58%)` 
+                });
+                groupCharacters.push(star);
+            }
+            document.getElementById('groupStatus').textContent = 'All Star group - different colors';
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+        });
+    </script>
+</body>
+</html>

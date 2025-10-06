@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Character Test - CRM Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        
+        canvas {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            cursor: grab;
+        }
+        
+        canvas:active {
+            cursor: grabbing;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            margin: 20px 0 10px 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            backdrop-filter: blur(10px);
+        }
+        
+        .character-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .feedback-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feedback-section h3 {
+            margin-bottom: 15px;
+        }
+        
+        .feedback-points {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .feedback-points li {
+            margin: 8px 0;
+            padding: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Customer Character Test</h1>
+        <p class="subtitle">Visual inspection of the new Zdog character designs</p>
+        
+        <div class="canvas-container">
+            <h2 class="section-title">Individual Character Types</h2>
+            <canvas id="individualCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+                <button onclick="showNormalCustomers()">Normal Customers</button>
+                <button onclick="showHappyCustomers()">Happy Customers</button>
+                <button onclick="showUnhappyCustomers()">Unhappy Customers</button>
+                <button onclick="regenerateCharacters()">🎲 Randomize Colors</button>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <h2 class="section-title">Group Scene (Mixed Types)</h2>
+            <canvas id="groupCanvas" width="800" height="200"></canvas>
+            <div class="controls">
+                <button onclick="createSmallGroup()">Small Group (5)</button>
+                <button onclick="createMediumGroup()">Medium Group (8)</button>
+                <button onclick="createLargeGroup()">Large Group (12)</button>
+                <button onclick="clearGroup()">Clear All</button>
+            </div>
+        </div>
+        
+        <div class="character-stats">
+            <div class="stat-card">
+                <h3>🎨 Visual Features</h3>
+                <ul>
+                    <li>6 different skin tones</li>
+                    <li>6 different hair colors</li>
+                    <li>6 different clothing colors</li>
+                    <li>Proportioned heads and bodies</li>
+                    <li>Facial expressions (happy/neutral/sad)</li>
+                </ul>
+            </div>
+            <div class="stat-card">
+                <h3>🎬 Animations</h3>
+                <ul>
+                    <li>Gentle bouncing motion</li>
+                    <li>Subtle head bobbing</li>
+                    <li>Occasional eye blinking</li>
+                    <li>Smooth removal animations</li>
+                    <li>Randomized animation phases</li>
+                </ul>
+            </div>
+            <div class="stat-card">
+                <h3>🎮 Interactivity</h3>
+                <ul>
+                    <li>Drag to rotate view</li>
+                    <li>Click buttons to test different types</li>
+                    <li>Characters animate independently</li>
+                    <li>Smooth transitions between states</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="feedback-section">
+            <h3>💬 Feedback Checklist</h3>
+            <div class="feedback-points">
+                <ul>
+                    <li><strong>Character Friendliness:</strong> Do they look approachable and friendly?</li>
+                    <li><strong>Proportions:</strong> Are the head-to-body ratios natural?</li>
+                    <li><strong>Visual Clarity:</strong> Can you easily distinguish between different moods?</li>
+                    <li><strong>Animation Quality:</strong> Do the bouncing and blinking feel natural?</li>
+                    <li><strong>Diversity:</strong> Is there good variety in appearance?</li>
+                    <li><strong>Performance:</strong> Do animations run smoothly?</li>
+                    <li><strong>Overall Appeal:</strong> Do they fit the educational game aesthetic?</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <p><strong>Instructions:</strong> The characters above are built with the new Zdog-based system. They're designed to be much more friendly and well-proportioned than the previous versions. Try the different buttons to see various character types and group configurations. Drag on the canvases to rotate the 3D view.</p>
+        </div>
+    </div>
+
+    <!-- Load Zdog -->
+    <script src="https://unpkg.com/zdog@1/dist/zdog.dist.min.js"></script>
+    <!-- Load our customer characters -->
+    <script src="customer-characters.js"></script>
+    
+    <script>
+        let individualIllustration, groupIllustration;
+        let customerCharacters;
+        let individualCustomers = [];
+        let groupCustomers = [];
+        let animationFrame;
+        
+        // Initialize the test page
+        function init() {
+            customerCharacters = new CustomerCharacters();
+            
+            // Setup individual character canvas
+            individualIllustration = new Zdog.Illustration({
+                element: '#individualCanvas',
+                dragRotate: true,
+                resize: true
+            });
+            
+            // Setup group canvas
+            groupIllustration = new Zdog.Illustration({
+                element: '#groupCanvas',
+                dragRotate: true,
+                resize: true
+            });
+            
+            // Show initial characters
+            showNormalCustomers();
+            createSmallGroup();
+            
+            // Start animation loop
+            animate();
+        }
+        
+        function animate() {
+            // Update all individual characters
+            individualCustomers.forEach(customer => {
+                customerCharacters.updateCustomer(customer, 0.016);
+            });
+            
+            // Update all group characters
+            groupCustomers.forEach(customer => {
+                customerCharacters.updateCustomer(customer, 0.016);
+            });
+            
+            // Render both illustrations
+            individualIllustration.updateRenderGraph();
+            groupIllustration.updateRenderGraph();
+            
+            animationFrame = requestAnimationFrame(animate);
+        }
+        
+        function clearIndividualCanvas() {
+            individualCustomers.forEach(customer => customer.remove());
+            individualCustomers = [];
+        }
+        
+        function showNormalCustomers() {
+            clearIndividualCanvas();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const customer = customerCharacters.createCustomer(individualIllustration, x, 0);
+                individualCustomers.push(customer);
+            }
+        }
+        
+        function showHappyCustomers() {
+            clearIndividualCanvas();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const customer = customerCharacters.createHappyCustomer(individualIllustration, x, 0);
+                individualCustomers.push(customer);
+            }
+        }
+        
+        function showUnhappyCustomers() {
+            clearIndividualCanvas();
+            for (let i = 0; i < 4; i++) {
+                const x = (i - 1.5) * 120;
+                const customer = customerCharacters.createUnhappyCustomer(individualIllustration, x, 0);
+                individualCustomers.push(customer);
+            }
+        }
+        
+        function regenerateCharacters() {
+            // Get current mode by checking what was last shown
+            const currentButton = document.querySelector('button:focus') || 
+                                document.querySelector('[onclick="showNormalCustomers()"]');
+            
+            // Re-trigger the current mode to get new random colors
+            if (individualCustomers.length > 0) {
+                if (individualCustomers[0].mood === 'happy') {
+                    showHappyCustomers();
+                } else if (individualCustomers[0].mood === 'unhappy') {
+                    showUnhappyCustomers();
+                } else {
+                    showNormalCustomers();
+                }
+            } else {
+                showNormalCustomers();
+            }
+        }
+        
+        function clearGroup() {
+            groupCustomers.forEach(customer => customer.remove());
+            groupCustomers = [];
+        }
+        
+        function createSmallGroup() {
+            clearGroup();
+            groupCustomers = customerCharacters.createCustomerGroup(groupIllustration, 5, 0, 0, 80);
+        }
+        
+        function createMediumGroup() {
+            clearGroup();
+            groupCustomers = customerCharacters.createCustomerGroup(groupIllustration, 8, 0, 0, 80);
+        }
+        
+        function createLargeGroup() {
+            clearGroup();
+            groupCustomers = customerCharacters.createCustomerGroup(groupIllustration, 12, 0, 0, 60);
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+{
+  "gameConfig": {
+    "startingBank": 1000,
+    "startingCustomers": 0,
+    "startingLoyalty": 0,
+    "monthlyRevenuePerCustomer": 10,
+    "loyaltyDecayRate": 5
+  },
+  "scenarios": [
+    {
+      "month": 1,
+      "phase": "acquisition",
+      "title": "Your First Customers",
+      "description": "You've just launched your business! It's time to find your first customers. You have $1000 to work with.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Run Cheap Social Media Ads",
+          "description": "Quick and affordable way to spread the word. Cast a wide net and see who bites.",
+          "cost": 100,
+          "effects": {
+            "addCustomers": 5,
+            "loyaltyChange": 0,
+            "baseloyalty": 45
+          }
+        },
+        {
+          "id": "B",
+          "title": "Offer Free Product Trial",
+          "description": "Let people experience your product firsthand. More expensive, but builds genuine interest.",
+          "cost": 300,
+          "effects": {
+            "addCustomers": 2,
+            "loyaltyChange": 0,
+            "baseloyalty": 75
+          }
+        }
+      ]
+    },
+    {
+      "month": 2,
+      "phase": "acquisition",
+      "title": "Word is Spreading",
+      "description": "Your customers are talking! Some positive buzz, but you need to decide how to capitalize on it.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Launch Referral Program",
+          "description": "Give existing customers incentives to bring friends. Builds on the relationships you already have.",
+          "cost": 200,
+          "effects": {
+            "addCustomers": 3,
+            "loyaltyChange": 10,
+            "randomFactor": 0.2
+          }
+        },
+        {
+          "id": "B",
+          "title": "Buy Premium Ad Placements",
+          "description": "Get your message in front of more eyes with targeted, professional advertising.",
+          "cost": 400,
+          "effects": {
+            "addCustomers": 6,
+            "loyaltyChange": 0,
+            "baseloyalty": 50,
+            "randomFactor": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "month": 3,
+      "phase": "acquisition",
+      "title": "Growing Pains",
+      "description": "More customers means more complexity. You're starting to feel stretched thin.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Hire Part-Time Help",
+          "description": "Bring on someone to help with customer questions and order processing.",
+          "cost": 300,
+          "effects": {
+            "addCustomers": 2,
+            "loyaltyChange": 15,
+            "qualityBoost": true
+          }
+        },
+        {
+          "id": "B",
+          "title": "Keep Things Simple",
+          "description": "Focus on what you can handle yourself. Less overhead, but you might miss opportunities.",
+          "cost": 0,
+          "effects": {
+            "addCustomers": 1,
+            "loyaltyChange": -5,
+            "efficiencyBonus": 50
+          }
+        }
+      ]
+    },
+    {
+      "month": 4,
+      "phase": "retention",
+      "title": "First Complaints",
+      "description": "A customer had a bad experience and posted about it online. Others are watching how you respond.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Personal Response & Fix",
+          "description": "Reach out directly, make it right, and show others you care about each customer.",
+          "cost": 150,
+          "effects": {
+            "loyaltyChange": 20,
+            "publicTrustBonus": true
+          }
+        },
+        {
+          "id": "B",
+          "title": "Standard Damage Control",
+          "description": "Send a generic response and hope it blows over. Costs less but might not satisfy everyone.",
+          "cost": 50,
+          "effects": {
+            "loyaltyChange": -10,
+            "loseCustomers": 1,
+            "randomFactor": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "month": 5,
+      "phase": "retention",
+      "title": "Product Improvements",
+      "description": "Customers are asking for new features. Some requests are simple, others would require major changes.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Major Product Upgrade",
+          "description": "Invest heavily in the features customers really want. Takes time and money, but could be game-changing.",
+          "cost": 500,
+          "effects": {
+            "loyaltyChange": 25,
+            "revenueBoostNextMonth": 15,
+            "delayedBenefit": true
+          }
+        },
+        {
+          "id": "B",
+          "title": "Quick Fixes Only",
+          "description": "Address the easy stuff first. Keeps customers somewhat happy without breaking the bank.",
+          "cost": 150,
+          "effects": {
+            "loyaltyChange": 5,
+            "addCustomers": 1
+          }
+        }
+      ]
+    },
+    {
+      "month": 6,
+      "phase": "retention",
+      "title": "Loyalty Program Decision",
+      "description": "Customers love your product, but some are starting to shop around. Time to think about retention.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Launch VIP Program",
+          "description": "Exclusive perks for your best customers. Expensive to set up, but makes people feel special.",
+          "cost": 400,
+          "effects": {
+            "loyaltyChange": 30,
+            "vipCustomers": true,
+            "reducedChurn": true
+          }
+        },
+        {
+          "id": "B",
+          "title": "Focus on Fair Pricing",
+          "description": "Keep things simple and affordable for everyone. No special treatment, just good value.",
+          "cost": 0,
+          "effects": {
+            "loyaltyChange": 10,
+            "addCustomers": 2,
+            "broadAppeal": true
+          }
+        }
+      ]
+    },
+    {
+      "month": 7,
+      "phase": "revenue",
+      "title": "Pricing Strategy",
+      "description": "Your costs are rising, and you need to think about pricing. Customers seem happy, but will they pay more?",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Gradual Price Increase",
+          "description": "Small bump in price with advance notice. Test the waters without shocking anyone.",
+          "cost": 0,
+          "effects": {
+            "revenuePerCustomer": 12,
+            "loyaltyChange": -8,
+            "loseCustomers": 1
+          }
+        },
+        {
+          "id": "B",
+          "title": "Add Premium Tier",
+          "description": "Keep basic pricing the same but offer enhanced features at a higher price point.",
+          "cost": 200,
+          "effects": {
+            "revenuePerCustomer": 14,
+            "loyaltyChange": 5,
+            "premiumUpgrades": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "month": 8,
+      "phase": "revenue",
+      "title": "Expansion Opportunity",
+      "description": "A corporate client wants to buy in bulk, but they're asking for a significant discount.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Accept Corporate Deal",
+          "description": "Lower margins, but guaranteed volume. Could open doors to more business customers.",
+          "cost": 100,
+          "effects": {
+            "addCustomers": 8,
+            "revenuePerCustomer": 8,
+            "loyaltyChange": 0,
+            "baseloyalty": 60,
+            "corporatePrestige": true
+          }
+        },
+        {
+          "id": "B",
+          "title": "Focus on Individual Customers",
+          "description": "Politely decline and continue building your consumer base. Higher margins, more personal connections.",
+          "cost": 0,
+          "effects": {
+            "addCustomers": 2,
+            "loyaltyChange": 15,
+            "personalBrand": true
+          }
+        }
+      ]
+    },
+    {
+      "month": 9,
+      "phase": "revenue",
+      "title": "Seasonal Opportunity",
+      "description": "The holidays are coming, and demand is spiking. You could capitalize, but it means higher costs too.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Holiday Marketing Push",
+          "description": "Invest in advertising and special offers to ride the seasonal wave. High risk, high reward.",
+          "cost": 600,
+          "effects": {
+            "addCustomers": 10,
+            "revenueBoostThisMonth": 20,
+            "loyaltyChange": 10,
+            "seasonalRisk": 0.4
+          }
+        },
+        {
+          "id": "B",
+          "title": "Steady as She Goes",
+          "description": "Maintain current operations without overextending. Miss some opportunities, but avoid seasonal stress.",
+          "cost": 0,
+          "effects": {
+            "addCustomers": 1,
+            "loyaltyChange": 5,
+            "stabilityBonus": true
+          }
+        }
+      ]
+    },
+    {
+      "month": 10,
+      "phase": "complex",
+      "title": "Competitive Pressure",
+      "description": "A well-funded competitor has entered your market with aggressive pricing. Customers are asking questions.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Match Their Prices",
+          "description": "Cut your prices to stay competitive. Protects your customer base but hurts profitability.",
+          "cost": 0,
+          "effects": {
+            "revenuePerCustomer": 7,
+            "loyaltyChange": 5,
+            "competitiveResponse": true,
+            "loseCustomers": -2
+          }
+        },
+        {
+          "id": "B",
+          "title": "Double Down on Quality",
+          "description": "Invest more in customer experience to justify your higher prices. Risky but could build stronger loyalty.",
+          "cost": 400,
+          "effects": {
+            "loyaltyChange": 25,
+            "loseCustomers": 3,
+            "qualityDifferentiation": true,
+            "premiumPositioning": true
+          }
+        }
+      ]
+    },
+    {
+      "month": 11,
+      "phase": "complex",
+      "title": "Growth vs. Sustainability",
+      "description": "You have an opportunity to expand rapidly, but it would require taking on debt and hiring quickly.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Aggressive Expansion",
+          "description": "Take the loan, hire aggressively, and go for rapid growth. Could be transformative or disastrous.",
+          "cost": 800,
+          "bankLoan": 1500,
+          "effects": {
+            "addCustomers": 15,
+            "loyaltyChange": -15,
+            "revenuePerCustomer": 11,
+            "debtPayment": 200,
+            "growthRisk": 0.5
+          }
+        },
+        {
+          "id": "B",
+          "title": "Organic Growth",
+          "description": "Stick to sustainable growth using your existing resources. Slower but more predictable.",
+          "cost": 200,
+          "effects": {
+            "addCustomers": 4,
+            "loyaltyChange": 10,
+            "sustainabilityBonus": true
+          }
+        }
+      ]
+    },
+    {
+      "month": 12,
+      "phase": "complex",
+      "title": "Exit Strategy",
+      "description": "A larger company wants to acquire your business. It's a good offer, but you'd lose control of your vision.",
+      "choices": [
+        {
+          "id": "A",
+          "title": "Accept Acquisition Offer",
+          "description": "Secure a guaranteed payout for your year of work. Your customers will be in new hands.",
+          "cost": 0,
+          "effects": {
+            "gameEnds": true,
+            "acquisitionBonus": 5000,
+            "loyaltyChange": -20
+          }
+        },
+        {
+          "id": "B",
+          "title": "Stay Independent",
+          "description": "Keep building your business your way. The future is uncertain, but it's yours to shape.",
+          "cost": 0,
+          "effects": {
+            "gameEnds": true,
+            "loyaltyChange": 15,
+            "independenceBonus": 2000,
+            "continuationPossible": true
+          }
+        }
+      ]
+    }
+  ]
+}
