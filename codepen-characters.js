@@ -522,7 +522,7 @@ class CodePenCharacters {
     // include an anchor point for the mouth
     const mouthAnchor = new Zdog.Anchor({
       addTo: starGroup,
-      translate: { x: 70, y: 95, z: 20 },
+      translate: { x: 70, y: 110, z: 20 }, // Moved down from 95 to 110
       scale: 0.8,
     });
     // draw a mouth with a line and arc commands
