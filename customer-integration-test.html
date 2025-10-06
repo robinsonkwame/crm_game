@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Integration Test - CodePen Characters + Anime.js</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        
+        .canvas-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        canvas {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: grab;
+        }
+        
+        canvas:active {
+            cursor: grabbing;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status {
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .customer-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .type-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Customer Integration Test</h1>
+        <p class="subtitle">CodePen Characters + Customer Types + Anime.js Animations</p>
+        
+        <div class="test-section">
+            <h2>Individual Customer Characters</h2>
+            <div class="canvas-container">
+                <canvas id="testCanvas" width="1200" height="400"></canvas>
+            </div>
+            <div class="controls">
+                <button onclick="spawnCustomer('HIGH_VALUE')">💰 High Value (Kirby 3x)</button>
+                <button onclick="spawnCustomer('FREQUENT_BUYER')">🛍️ Frequent Buyer (Bear)</button>
+                <button onclick="spawnCustomer('SEASONAL')">🌸 Seasonal/Flaky (Star)</button>
+                <button onclick="clearCanvas()">Clear</button>
+            </div>
+            <div class="status" id="status">Click buttons to spawn customers with CodePen characters</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Animation Tests</h2>
+            <div class="controls">
+                <button onclick="testSelectionAnimation()">Test Selection Animation</button>
+                <button onclick="testSatisfactionAnimation()">Test Satisfaction Boost</button>
+                <button onclick="testEngagement()">Test Customer Engagement</button>
+                <button onclick="testCardFlip()">Test Card Flip (Anime.js)</button>
+            </div>
+            <div class="status" id="animationStatus">Click to test anime.js animations</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Customer Type Mappings</h2>
+            <div class="customer-types">
+                <div class="type-card">
+                    <h4>💰 High Value → Kirby (3x scale)</h4>
+                    <p>Premium customers = Iconic, special character</p>
+                    <p><small>Larger scale to show importance</small></p>
+                </div>
+                <div class="type-card">
+                    <h4>🛍️ Frequent Buyer → Bear</h4>
+                    <p>Loyal customers = Reliable, steady character</p>
+                    <p><small>Trustworthy and consistent</small></p>
+                </div>
+                <div class="type-card">
+                    <h4>🌸 Seasonal/Flaky → Star</h4>
+                    <p>Unpredictable customers = Bright but intermittent</p>
+                    <p><small>Wobbles and changes, hard to pin down</small></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3>🧪 What We're Testing:</h3>
+            <ul>
+                <li><strong>3-Character System:</strong> High Value (Kirby 3x), Frequent Buyer (Bear), Seasonal/Flaky (Star)</li>
+                <li><strong>Sophisticated CLV Dynamics:</strong> 
+                    <ul>
+                        <li>Kirby: High-value but impatient, will churn without engagement</li>
+                        <li>Bear: Steady and reliable, builds loyalty habits</li>
+                        <li>Star: Unpredictable timing, context-dependent behavior</li>
+                    </ul>
+                </li>
+                <li><strong>Behavioral Analytics:</strong> Churn risk, engagement tracking, retention strategies</li>
+                <li><strong>Engagement Testing:</strong> See how different engagement types affect churn risk</li>
+                <li><strong>Real-time Dynamics:</strong> Watch churn probability change over time</li>
+                <li><strong>Visual Feedback:</strong> Professional palette + anime.js animations</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Animation libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/zdog@1/dist/zdog.dist.min.js"></script>
+    
+    <!-- CodePen Characters -->
+    <script src="codepen-characters.js"></script>
+    
+    <!-- Customer System -->
+    <script src="js/customer.js"></script>
+    
+    <script>
+        let testCanvas, testCtx;
+        let customers = [];
+        let animationFrame;
+        let lastFrameTime = 0;
+        let selectedCustomer = null;
+        
+        // Initialize test page
+        function init() {
+            testCanvas = document.getElementById('testCanvas');
+            testCtx = testCanvas.getContext('2d');
+            
+            // Check if all libraries loaded
+            if (typeof anime === 'undefined') {
+                console.error('❌ Anime.js not loaded');
+                document.getElementById('status').textContent = 'ERROR: Anime.js not loaded';
+                return;
+            }
+            
+            if (typeof Zdog === 'undefined') {
+                console.error('❌ Zdog not loaded');
+                document.getElementById('status').textContent = 'ERROR: Zdog not loaded';
+                return;
+            }
+            
+            if (typeof CodePenCharacters === 'undefined') {
+                console.error('❌ CodePenCharacters not loaded');
+                document.getElementById('status').textContent = 'ERROR: CodePenCharacters not loaded';
+                return;
+            }
+            
+            if (typeof CUSTOMER_TYPES === 'undefined') {
+                console.error('❌ Customer types not loaded');
+                document.getElementById('status').textContent = 'ERROR: Customer.js not loaded';
+                return;
+            }
+            
+            console.log('✅ All libraries loaded successfully!');
+            document.getElementById('status').textContent = 'All systems ready! Click buttons to test.';
+            
+            // Setup canvas click handler
+            testCanvas.addEventListener('click', handleCanvasClick);
+            
+            // Start animation loop
+            animate();
+        }
+        
+        function spawnCustomer(type) {
+            try {
+                // Random position with some spacing
+                const x = 200 + (customers.length * 150) % (testCanvas.width - 300);
+                const y = testCanvas.height / 2;
+                
+                const customer = new Customer(testCanvas, type, x);
+                customer.y = y;
+                customer.targetY = y;
+                customer.speed = 0; // Stop movement for testing
+                
+                customers.push(customer);
+                
+                document.getElementById('status').textContent = 
+                    `Spawned ${type} customer (${CUSTOMER_CHARACTER_MAP[type]} character). Click to select!`;
+            } catch (error) {
+                console.error('Error spawning customer:', error);
+                document.getElementById('status').textContent = `Error: ${error.message}`;
+            }
+        }
+        
+        function clearCanvas() {
+            customers = [];
+            selectedCustomer = null;
+            testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
+            document.getElementById('status').textContent = 'Canvas cleared. Ready for new tests!';
+        }
+        
+        function handleCanvasClick(e) {
+            const rect = testCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            // Find clicked customer
+            let clickedCustomer = null;
+            for (let customer of customers) {
+                if (customer.contains && customer.contains(mouseX, mouseY)) {
+                    clickedCustomer = customer;
+                    break;
+                }
+            }
+            
+            // Update selection
+            if (selectedCustomer) {
+                selectedCustomer.isSelected = false;
+            }
+            
+            selectedCustomer = clickedCustomer;
+            if (selectedCustomer) {
+                selectedCustomer.isSelected = true;
+                selectedCustomer.animateSelection();
+                document.getElementById('status').textContent = 
+                    `Selected ${selectedCustomer.typeName} customer!`;
+            }
+        }
+        
+        function testSelectionAnimation() {
+            if (customers.length === 0) {
+                document.getElementById('animationStatus').textContent = 'Spawn a customer first!';
+                return;
+            }
+            
+            const customer = customers[Math.floor(Math.random() * customers.length)];
+            customer.animateSelection();
+            document.getElementById('animationStatus').textContent = 'Selection animation triggered!';
+        }
+        
+        function testSatisfactionAnimation() {
+            if (customers.length === 0) {
+                document.getElementById('animationStatus').textContent = 'Spawn a customer first!';
+                return;
+            }
+            
+            const customer = customers[Math.floor(Math.random() * customers.length)];
+            customer.animateSatisfactionBoost();
+            document.getElementById('animationStatus').textContent = 'Satisfaction boost animation triggered!';
+        }
+        
+        function testEngagement() {
+            if (customers.length === 0) {
+                document.getElementById('animationStatus').textContent = 'Spawn a customer first!';
+                return;
+            }
+            
+            const customer = customers[Math.floor(Math.random() * customers.length)];
+            const engagementType = customer.typeName === 'HIGH_VALUE' ? 'premium' : 'generic';
+            const result = customer.engage(engagementType);
+            
+            customer.animateSatisfactionBoost(); // Visual feedback
+            document.getElementById('animationStatus').textContent = 
+                `${result.message}. Churn risk now: ${Math.round(result.newChurnRisk * 100)}%`;
+        }
+        
+        function testCardFlip() {
+            // Test anime.js with a simple DOM element animation
+            const testDiv = document.createElement('div');
+            testDiv.style.position = 'fixed';
+            testDiv.style.top = '50%';
+            testDiv.style.left = '50%';
+            testDiv.style.transform = 'translate(-50%, -50%)';
+            testDiv.style.width = '100px';
+            testDiv.style.height = '150px';
+            testDiv.style.background = 'rgba(255, 255, 255, 0.9)';
+            testDiv.style.borderRadius = '10px';
+            testDiv.style.display = 'flex';
+            testDiv.style.alignItems = 'center';
+            testDiv.style.justifyContent = 'center';
+            testDiv.style.fontSize = '20px';
+            testDiv.style.zIndex = '1000';
+            testDiv.textContent = '🃏';
+            document.body.appendChild(testDiv);
+            
+            // Anime.js card flip animation
+            anime({
+                targets: testDiv,
+                rotateY: [0, 180, 360],
+                scale: [1, 1.2, 1],
+                duration: 1000,
+                easing: 'easeInOutQuad',
+                complete: () => {
+                    setTimeout(() => {
+                        document.body.removeChild(testDiv);
+                    }, 500);
+                }
+            });
+            
+            document.getElementById('animationStatus').textContent = 'Card flip animation test complete!';
+        }
+        
+        function animate(currentTime = 0) {
+            const deltaTime = currentTime - lastFrameTime;
+            lastFrameTime = currentTime;
+            
+            // Clear canvas
+            testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
+            
+            // Update and render customers
+            customers.forEach(customer => {
+                customer.update(deltaTime);
+                customer.render(testCtx);
+            });
+            
+            animationFrame = requestAnimationFrame(animate);
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+        });
+    </script>
+</body>
+</html>

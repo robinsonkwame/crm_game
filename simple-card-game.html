@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Campaign Manager - Card Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .game-container {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 15px;
+            padding: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            min-height: 0;
+        }
+        
+        .customer-card {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 14px 14px 0 0;
+            text-align: center;
+        }
+        
+        .card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .card-subtitle {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .card-character {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            flex-shrink: 0;
+            font-size: 4em;
+        }
+        
+        .card-stats {
+            padding: 15px;
+            color: #333;
+            flex: 1;
+            font-size: 0.9em;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .stat-row strong {
+            color: #2c3e50;
+        }
+        
+        .clv-highlight {
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .strategy-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-size: 0.85em;
+        }
+        
+        .strategy-card:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .strategy-card.selected {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .strategy-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .strategy-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .strategy-description {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        
+        .strategy-cost {
+            font-weight: bold;
+            color: #dc2626;
+            font-size: 0.9em;
+        }
+        
+        .strategy-effect {
+            font-size: 0.8em;
+            color: #16a34a;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .coach-corner {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .tip-updating {
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        
+        .tip-fresh {
+            animation: tipGlow 2s ease-out;
+        }
+        
+        @keyframes tipGlow {
+            0% { background: rgba(255, 255, 255, 0.3); }
+            100% { background: rgba(255, 255, 255, 0.15); }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            
+            .customer-card {
+                height: 400px;
+            }
+            
+            .game-stats {
+                gap: 15px;
+            }
+            
+            .stat {
+                padding: 10px 15px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>CRM Campaign Manager</h1>
+            <div class="game-stats">
+                <div class="stat">
+                    <div class="stat-label">💰 Monthly Budget</div>
+                    <div class="stat-value" id="budget">$5,000</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">📈 Revenue</div>
+                    <div class="stat-value" id="revenue">$0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">🎯 Customer Value : Acquisition Cost</div>
+                    <div class="stat-value" id="ratio">0:1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">📅 Month</div>
+                    <div class="stat-value" id="month">Jan</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="customer-card" id="customerCard">
+                <div class="card-header">
+                    <div class="card-title" id="cardTitle">Loading Customer Persona...</div>
+                    <div class="card-subtitle" id="cardSubtitle">Analyzing behavior patterns...</div>
+                </div>
+                
+                <div class="card-character" id="cardCharacter">🎭</div>
+                
+                <div class="card-stats" id="cardStats">
+                    <div class="stat-row">
+                        <span>Monthly Transactions:</span>
+                        <strong id="transactions">-</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Average Order Value:</span>
+                        <strong id="orderValue">-</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Gross Margin:</span>
+                        <strong id="grossMargin">-</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Customer Lifespan:</span>
+                        <strong id="lifespan">-</strong>
+                    </div>
+                    
+                    <div class="clv-highlight" id="clvDisplay">
+                        Customer Lifetime Value: <span id="clvValue">$0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="strategy-panel">
+                <h3>Choose Your Campaign Strategy</h3>
+                <div class="strategy-grid" id="strategyGrid">
+                    <!-- Strategy cards will be generated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-controls">
+            <button class="btn btn-primary" id="launchBtn" onclick="launchCampaign()" disabled>Launch Campaign</button>
+            <button class="btn btn-secondary" id="nextBtn" onclick="nextCustomer()">Next Customer</button>
+            <button class="btn btn-secondary" id="advanceBtn" onclick="advanceMonth()" disabled>Advance Month</button>
+            <button class="btn btn-secondary" onclick="showHelp()">❓ Help</button>
+        </div>
+        
+        <div style="display: flex; gap: 20px; margin: 15px 0;">
+            <div style="flex: 1; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px; backdrop-filter: blur(10px);">
+                <h4 style="margin-bottom: 10px; color: #fff;">🏆 Your Performance</h4>
+                <div style="font-size: 0.9em;">Customers: <span id="yourCustomers">0</span> | Avg Customer Value: $<span id="yourAvgCLV">0</span></div>
+            </div>
+            <div style="flex: 1; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px; backdrop-filter: blur(10px);">
+                <h4 style="margin-bottom: 10px; color: #fff;">🏭 Competitor</h4>
+                <div style="font-size: 0.9em;" id="competitorInfo">Customers: 0 | Avg Customer Value: $0</div>
+                <div style="font-size: 0.8em; color: #fbbf24; margin-top: 5px;" id="competitorStrategy">Waiting for your move...</div>
+            </div>
+        </div>
+        
+        <div class="coach-corner">
+            <p id="coachTip">👋 Welcome! Click on a campaign strategy, then launch it to see the CLV impact.</p>
+        </div>
+    </div>
+
+    <script>
+        // Simple game state
+        let gameState = {
+            budget: 5000,
+            originalBudget: 5000,
+            revenue: 0,
+            totalSpent: 0,
+            totalCLV: 0,
+            customersProcessed: 0,
+            month: 1,
+            currentCustomer: null,
+            selectedStrategy: null,
+            campaignsThisMonth: 0,
+            maxCampaignsPerMonth: 3,
+            competitor: {
+                customers: 0,
+                totalCLV: 0,
+                lastStrategy: null
+            }
+        };
+
+        // Customer personas (simplified)
+        const customerPersonas = {
+            new_subscribers: {
+                name: "New Subscribers",
+                subtitle: "Recently signed up, exploring offerings",
+                emoji: "🆕",
+                monthlyTransactions: 0.8,
+                orderValue: 45,
+                grossMargin: 0.35,
+                lifespan: 8,
+                color: "#3b82f6"
+            },
+            frequent_buyers: {
+                name: "Frequent Buyers", 
+                subtitle: "Loyal customers who purchase regularly",
+                emoji: "🛍️",
+                monthlyTransactions: 2.5,
+                orderValue: 65,
+                grossMargin: 0.40,
+                lifespan: 24,
+                color: "#10b981"
+            },
+            high_value: {
+                name: "High-Value Customers",
+                subtitle: "Premium customers with large orders",
+                emoji: "💎",
+                monthlyTransactions: 1.8,
+                orderValue: 150,
+                grossMargin: 0.50,
+                lifespan: 30,
+                color: "#f59e0b"
+            },
+            seasonal: {
+                name: "Seasonal Shoppers",
+                subtitle: "Purchase during specific periods",
+                emoji: "🌸",
+                monthlyTransactions: 0.4,
+                orderValue: 85,
+                grossMargin: 0.30,
+                lifespan: 15,
+                color: "#ef4444"
+            }
+        };
+
+        // Campaign strategies with detailed behavioral targeting
+        const campaigns = {
+            welcome_discount: {
+                name: "🎁 Welcome Discount",
+                description: "20% off first purchase",
+                behavioral: "Targets price-sensitive newcomers who need incentive to try your product",
+                cost: 800,
+                effects: { orderValue: -0.2, acquisitionRate: 0.5 },
+                clvImpact: "Reduces order value but increases acquisition",
+                bestFor: ["new_subscribers"]
+            },
+            loyalty_program: {
+                name: "⭐ Loyalty Program",
+                description: "Points-based rewards system", 
+                behavioral: "Targets customers who make repeat purchases and respond to rewards",
+                cost: 2000,
+                effects: { monthlyTransactions: 0.15, lifespan: 0.4 },
+                clvImpact: "Increases purchase frequency and customer lifespan significantly",
+                bestFor: ["frequent_buyers", "high_value"]
+            },
+            email_automation: {
+                name: "📧 Email Marketing",
+                description: "Automated email sequences",
+                behavioral: "Targets customers who engage with digital content and reminders",
+                cost: 400,
+                effects: { monthlyTransactions: 0.20 },
+                clvImpact: "Boosts purchase frequency through targeted reminders",
+                bestFor: ["frequent_buyers", "seasonal"]
+            },
+            premium_support: {
+                name: "🎧 Premium Support", 
+                description: "24/7 customer service",
+                behavioral: "Targets customers who value service quality over price",
+                cost: 1800,
+                effects: { lifespan: 0.25, grossMargin: 0.1 },
+                clvImpact: "Extends customer lifespan and enables premium pricing",
+                bestFor: ["high_value"]
+            },
+            social_media: {
+                name: "📱 Social Campaign",
+                description: "Targeted social media ads",
+                behavioral: "Targets customers who discover products through social platforms",
+                cost: 600,
+                effects: { acquisitionRate: 0.3 },
+                clvImpact: "Increases new customer acquisition at lower cost",
+                bestFor: ["new_subscribers", "seasonal"]
+            },
+            upselling: {
+                name: "📈 Smart Upselling",
+                description: "AI-powered recommendations",
+                behavioral: "Targets customers who trust your recommendations and buy add-ons",
+                cost: 1000,
+                effects: { orderValue: 0.35, grossMargin: 0.15 },
+                clvImpact: "Increases order value and margin per transaction",
+                bestFor: ["frequent_buyers", "high_value"]
+            }
+        };
+
+        // Generate random customer
+        function generateCustomer() {
+            const personas = Object.keys(customerPersonas);
+            const randomPersona = personas[Math.floor(Math.random() * personas.length)];
+            const persona = customerPersonas[randomPersona];
+            
+            // Add some variation
+            const customer = {
+                ...persona,
+                id: randomPersona,
+                monthlyTransactions: persona.monthlyTransactions * (0.8 + Math.random() * 0.4),
+                orderValue: persona.orderValue * (0.8 + Math.random() * 0.4),
+                grossMargin: persona.grossMargin * (0.9 + Math.random() * 0.2),
+                lifespan: persona.lifespan * (0.8 + Math.random() * 0.4)
+            };
+            
+            customer.clv = calculateCLV(customer);
+            return customer;
+        }
+
+        // Calculate simple CLV
+        function calculateCLV(customer) {
+            return customer.monthlyTransactions * customer.orderValue * customer.grossMargin * customer.lifespan;
+        }
+
+        // Display customer on card
+        function displayCustomer(customer) {
+            document.getElementById('cardTitle').textContent = customer.name;
+            document.getElementById('cardSubtitle').textContent = customer.subtitle;
+            document.getElementById('cardCharacter').textContent = customer.emoji;
+            
+            document.getElementById('transactions').textContent = customer.monthlyTransactions.toFixed(1);
+            document.getElementById('orderValue').textContent = '$' + customer.orderValue.toFixed(0);
+            document.getElementById('grossMargin').textContent = (customer.grossMargin * 100).toFixed(1) + '%';
+            document.getElementById('lifespan').textContent = customer.lifespan.toFixed(0) + ' months';
+            document.getElementById('clvValue').textContent = '$' + customer.clv.toFixed(0);
+            
+            // Update card header color
+            const cardHeader = document.querySelector('.card-header');
+            cardHeader.style.background = `linear-gradient(135deg, ${customer.color}, #764ba2)`;
+        }
+
+        // Generate strategy cards
+        function generateStrategyCards() {
+            const grid = document.getElementById('strategyGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(campaigns).forEach(([id, campaign]) => {
+                const card = document.createElement('div');
+                card.className = 'strategy-card';
+                card.id = `strategy-${id}`;
+                
+                const canAfford = gameState.budget >= campaign.cost;
+                if (!canAfford) card.classList.add('disabled');
+                
+                // Check if good match for current customer
+                const isGoodMatch = gameState.currentCustomer && 
+                                  campaign.bestFor.includes(gameState.currentCustomer.id);
+                
+                card.innerHTML = `
+                    <div class="strategy-title">${campaign.name}</div>
+                    <div class="strategy-description">${campaign.description}</div>
+                    <div style="font-size: 0.75em; color: #4b5563; margin: 5px 0;">${campaign.behavioral}</div>
+                    <div class="strategy-cost">Cost: $${campaign.cost.toLocaleString()}</div>
+                    <div style="font-size: 0.8em; color: #059669; margin-top: 5px;">${campaign.clvImpact}</div>
+                    ${isGoodMatch ? '<div class="strategy-effect">✨ Great match for this customer!</div>' : ''}
+                `;
+                
+                card.onclick = () => selectStrategy(id);
+                grid.appendChild(card);
+            });
+        }
+
+        // Select strategy
+        function selectStrategy(strategyId) {
+            const campaign = campaigns[strategyId];
+            if (gameState.budget < campaign.cost) return;
+            
+            // Remove previous selection
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select new strategy
+            document.getElementById(`strategy-${strategyId}`).classList.add('selected');
+            gameState.selectedStrategy = strategyId;
+            document.getElementById('launchBtn').disabled = false;
+            
+            updateCoachTip(`Selected ${campaign.name} for $${campaign.cost.toLocaleString()}. Click Launch to see the CLV impact!`);
+        }
+
+        // Launch campaign
+        function launchCampaign() {
+            if (!gameState.selectedStrategy || !gameState.currentCustomer) return;
+            
+            const campaign = campaigns[gameState.selectedStrategy];
+            const customer = gameState.currentCustomer;
+            
+            // Apply effects
+            let newCustomer = { ...customer };
+            Object.entries(campaign.effects).forEach(([effect, value]) => {
+                if (effect === 'monthlyTransactions') {
+                    newCustomer.monthlyTransactions *= (1 + value);
+                } else if (effect === 'orderValue') {
+                    newCustomer.orderValue *= (1 + value);
+                } else if (effect === 'grossMargin') {
+                    newCustomer.grossMargin = Math.min(0.8, newCustomer.grossMargin + value);
+                } else if (effect === 'lifespan') {
+                    newCustomer.lifespan *= (1 + value);
+                }
+            });
+            
+            const oldCLV = customer.clv;
+            const newCLV = calculateCLV(newCustomer);
+            const clvIncrease = newCLV - oldCLV;
+            
+            // Update game state
+            gameState.budget -= campaign.cost;
+            gameState.totalSpent += campaign.cost;
+            gameState.revenue += clvIncrease;
+            gameState.totalCLV += newCLV;
+            gameState.customersProcessed += 1;
+            
+            // Update display
+            displayCustomer(newCustomer);
+            gameState.currentCustomer = newCustomer;
+            gameState.campaignsThisMonth += 1;
+            updateGameStats();
+            updateYourPerformance();
+            
+            // Show results
+            const roi = ((clvIncrease - campaign.cost) / campaign.cost * 100).toFixed(1);
+            updateCoachTip(`🎉 Campaign launched! Customer Lifetime Value increased by $${clvIncrease.toFixed(0)} (ROI: ${roi}%). ${gameState.maxCampaignsPerMonth - gameState.campaignsThisMonth} campaigns left this month.`);
+            
+            // Reset selection
+            gameState.selectedStrategy = null;
+            document.getElementById('launchBtn').disabled = true;
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Check if month is complete
+            if (gameState.campaignsThisMonth >= gameState.maxCampaignsPerMonth) {
+                document.getElementById('nextBtn').disabled = true;
+                document.getElementById('advanceBtn').disabled = false;
+                updateCoachTip(`📅 Month complete! You've used all ${gameState.maxCampaignsPerMonth} campaigns. Click 'Advance Month' to continue.`);
+            }
+        }
+
+        // Next customer
+        function nextCustomer() {
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategyCards();
+            updateCoachTip("New customer persona loaded! Choose a campaign strategy that matches their profile.");
+        }
+
+        // Update game stats
+        function updateGameStats() {
+            document.getElementById('budget').textContent = '$' + gameState.budget.toLocaleString();
+            document.getElementById('revenue').textContent = '$' + gameState.revenue.toFixed(0);
+            
+            // CLV:CAC ratio = Average Customer Lifetime Value : Average Customer Acquisition Cost
+            const avgCLV = gameState.customersProcessed > 0 ? (gameState.totalCLV / gameState.customersProcessed) : 0;
+            const avgCAC = gameState.customersProcessed > 0 ? (gameState.totalSpent / gameState.customersProcessed) : 0;
+            const ratio = avgCAC > 0 ? (avgCLV / avgCAC).toFixed(1) : '0';
+            document.getElementById('ratio').textContent = ratio + ':1';
+            
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            document.getElementById('month').textContent = months[(gameState.month - 1) % 12];
+        }
+
+        // Update coach tip
+        function updateCoachTip(message) {
+            const tipElement = document.getElementById('coachTip');
+            tipElement.classList.add('tip-updating');
+            
+            setTimeout(() => {
+                tipElement.textContent = message;
+                tipElement.classList.remove('tip-updating');
+                tipElement.classList.add('tip-fresh');
+                
+                setTimeout(() => tipElement.classList.remove('tip-fresh'), 2000);
+            }, 200);
+        }
+
+        // Show help
+        function showHelp() {
+            updateCoachTip("💡 Customer Lifetime Value = Monthly Transactions × Order Value × Gross Margin × Customer Lifespan. Choose campaigns that improve these factors!");
+        }
+        
+        // Advance to next month
+        function advanceMonth() {
+            gameState.month += 1;
+            gameState.budget = gameState.originalBudget; // Refresh monthly budget
+            gameState.campaignsThisMonth = 0;
+            
+            // Competitor makes their move
+            simulateCompetitor();
+            
+            updateGameStats();
+            updateCompetitorDisplay();
+            generateStrategyCards();
+            
+            document.getElementById('advanceBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = false;
+            
+            updateCoachTip(`📅 New month started! Fresh budget of $${gameState.originalBudget.toLocaleString()} available. Your competitor is making moves too!`);
+        }
+        
+        // Simulate competitor actions
+        function simulateCompetitor() {
+            const strategies = Object.keys(campaigns);
+            const randomStrategy = strategies[Math.floor(Math.random() * strategies.length)];
+            const campaign = campaigns[randomStrategy];
+            
+            // Simulate competitor customer and results
+            const competitorCustomer = generateCustomer();
+            const competitorCLV = competitorCustomer.clv * (0.8 + Math.random() * 0.4); // Some randomness
+            
+            gameState.competitor.customers += 1;
+            gameState.competitor.totalCLV += competitorCLV;
+            gameState.competitor.lastStrategy = campaign.name;
+        }
+        
+        // Update competitor display
+        function updateCompetitorDisplay() {
+            const avgCompetitorCLV = gameState.competitor.customers > 0 ? 
+                (gameState.competitor.totalCLV / gameState.competitor.customers) : 0;
+                
+            document.getElementById('competitorInfo').textContent = 
+                `Customers: ${gameState.competitor.customers} | Avg Customer Value: $${avgCompetitorCLV.toFixed(0)}`;
+                
+            if (gameState.competitor.lastStrategy) {
+                document.getElementById('competitorStrategy').textContent = 
+                    `Last used: ${gameState.competitor.lastStrategy}`;
+            }
+        }
+        
+        // Update your performance display
+        function updateYourPerformance() {
+            const avgYourCLV = gameState.customersProcessed > 0 ? 
+                (gameState.totalCLV / gameState.customersProcessed) : 0;
+                
+            document.getElementById('yourCustomers').textContent = gameState.customersProcessed;
+            document.getElementById('yourAvgCLV').textContent = avgYourCLV.toFixed(0);
+        }
+
+        // Initialize game
+        function initGame() {
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategyCards();
+            updateGameStats();
+            updateYourPerformance();
+            updateCompetitorDisplay();
+        }
+
+        // Start the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

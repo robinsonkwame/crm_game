@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Strategy Battle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .main-game {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            min-height: 0;
+        }
+        
+        .customer-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .customer-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .customer-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+        
+        .customer-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .customer-type {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .customer-stats {
+            flex: 1;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .customer-value {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .strategy-panel {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .strategy-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .strategy-options {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+        
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            text-align: center;
+        }
+        
+        .strategy-card:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .strategy-card.selected {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .strategy-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .strategy-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .strategy-cost {
+            font-size: 1.1em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .strategy-effect {
+            font-size: 0.9em;
+            color: #27ae60;
+            font-style: italic;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .btn-launch {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-launch:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .battle-results {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .vs-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .player-section {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .vs-divider {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 0 20px;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .player-strategy {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+        
+        .countdown {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        
+        .winner-announcement {
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .winner-you {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+        
+        .winner-competitor {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        
+        .winner-tie {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>CRM Strategy Battle</h1>
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-label">Month</div>
+                    <div class="stat-value" id="month">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Your Score</div>
+                    <div class="stat-value" id="yourScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Competitor Score</div>
+                    <div class="stat-value" id="competitorScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Customer Value Ratio</div>
+                    <div class="stat-value" id="ratio">1.0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-game">
+            <div class="customer-card">
+                <div class="customer-header">
+                    <div class="customer-emoji" id="customerEmoji">🛍️</div>
+                    <div class="customer-name" id="customerName">Frequent Buyers</div>
+                    <div class="customer-type" id="customerType">Loyal repeat customers</div>
+                </div>
+                
+                <div class="customer-stats">
+                    <div class="stat-row">
+                        <span>Monthly Purchases:</span>
+                        <strong id="purchases">2.5</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Order Value:</span>
+                        <strong id="orderValue">$65</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Margin:</span>
+                        <strong id="margin">40%</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Lifespan:</span>
+                        <strong id="lifespan">24 months</strong>
+                    </div>
+                </div>
+                
+                <div class="customer-value">
+                    Value: $<span id="customerValue">1560</span>
+                </div>
+            </div>
+            
+            <div class="strategy-panel">
+                <div class="strategy-title">Choose Your Strategy</div>
+                
+                <div class="strategy-options" id="strategyOptions">
+                    <!-- Strategies will be generated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="battle-results" id="battleResults" style="display: none;">
+                <div class="vs-display">
+                    <div class="player-section">
+                        <div class="player-name">You</div>
+                        <div class="player-strategy" id="yourStrategy">-</div>
+                    </div>
+                    <div class="vs-divider">VS</div>
+                    <div class="player-section">
+                        <div class="player-name">Competitor</div>
+                        <div class="player-strategy" id="competitorStrategy">-</div>
+                    </div>
+                </div>
+                <div class="countdown" id="countdown"></div>
+                <div class="winner-announcement" id="winner"></div>
+            </div>
+            
+            <div class="game-controls">
+                <button class="btn btn-launch" id="launchBtn" onclick="selectRandomStrategy()">Launch Strategy!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simplified game state
+        let gameState = {
+            month: 1,
+            yourScore: 0,
+            competitorScore: 0,
+            currentCustomer: null,
+            selectedStrategy: null,
+            isProcessing: false
+        };
+
+        // Simple customer types
+        const customerTypes = {
+            frequent: {
+                name: "Frequent Buyers",
+                type: "Loyal repeat customers", 
+                emoji: "🛍️",
+                purchases: 2.5,
+                orderValue: 65,
+                margin: 0.40,
+                lifespan: 24
+            },
+            new: {
+                name: "New Subscribers",
+                type: "Recently joined customers",
+                emoji: "🆕", 
+                purchases: 0.8,
+                orderValue: 45,
+                margin: 0.35,
+                lifespan: 8
+            },
+            premium: {
+                name: "Premium Customers",
+                type: "High-value buyers",
+                emoji: "💎",
+                purchases: 1.8,
+                orderValue: 150,
+                margin: 0.50,
+                lifespan: 30
+            }
+        };
+
+        // Binary strategy pairs (prisoner's dilemma style)
+        const strategyPairs = [
+            {
+                cooperative: {
+                    name: "🤝 Build Loyalty",
+                    cost: 800,
+                    effect: 1.4,
+                    description: "Invest in long-term relationships"
+                },
+                competitive: {
+                    name: "💰 Quick Profits", 
+                    cost: 400,
+                    effect: 1.1,
+                    description: "Focus on immediate revenue"
+                }
+            },
+            {
+                cooperative: {
+                    name: "🎯 Premium Service",
+                    cost: 1200,
+                    effect: 1.6,
+                    description: "High-cost, high-quality approach"
+                },
+                competitive: {
+                    name: "⚡ Efficiency Focus",
+                    cost: 600,
+                    effect: 1.2,
+                    description: "Streamlined, cost-effective"
+                }
+            }
+        ];
+
+        // Competitor AI (simple tit-for-tat)
+        let competitorHistory = [];
+        let yourHistory = [];
+
+        function getCompetitorChoice() {
+            if (yourHistory.length === 0) {
+                // Start cooperative
+                return 'cooperative';
+            }
+            
+            // Tit-for-tat: copy what human did last round
+            const lastHumanChoice = yourHistory[yourHistory.length - 1];
+            
+            // 20% chance to be forgiving and cooperate anyway
+            if (Math.random() < 0.2) {
+                return 'cooperative';
+            }
+            
+            return lastHumanChoice;
+        }
+
+        function generateCustomer() {
+            const types = Object.keys(customerTypes);
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            const customer = { ...customerTypes[randomType] };
+            
+            // Add variation
+            customer.purchases *= (0.8 + Math.random() * 0.4);
+            customer.orderValue *= (0.8 + Math.random() * 0.4);
+            customer.lifespan *= (0.8 + Math.random() * 0.4);
+            
+            customer.value = customer.purchases * customer.orderValue * customer.margin * customer.lifespan;
+            
+            return customer;
+        }
+
+        function displayCustomer(customer) {
+            document.getElementById('customerEmoji').textContent = customer.emoji;
+            document.getElementById('customerName').textContent = customer.name;
+            document.getElementById('customerType').textContent = customer.type;
+            document.getElementById('purchases').textContent = customer.purchases.toFixed(1);
+            document.getElementById('orderValue').textContent = '$' + customer.orderValue.toFixed(0);
+            document.getElementById('margin').textContent = (customer.margin * 100).toFixed(0) + '%';
+            document.getElementById('lifespan').textContent = customer.lifespan.toFixed(0) + ' months';
+            document.getElementById('customerValue').textContent = customer.value.toFixed(0);
+        }
+
+        function generateStrategies() {
+            const pairIndex = Math.floor(Math.random() * strategyPairs.length);
+            const pair = strategyPairs[pairIndex];
+            
+            const optionsDiv = document.getElementById('strategyOptions');
+            optionsDiv.innerHTML = '';
+            
+            // Create two strategy cards
+            ['cooperative', 'competitive'].forEach(type => {
+                const strategy = pair[type];
+                const card = document.createElement('div');
+                card.className = 'strategy-card';
+                card.dataset.type = type;
+                card.dataset.strategy = JSON.stringify(strategy);
+                
+                card.innerHTML = `
+                    <div class="strategy-name">${strategy.name}</div>
+                    <div class="strategy-cost">Cost: $${strategy.cost}</div>
+                    <div class="strategy-effect">${strategy.description}</div>
+                `;
+                
+                card.onclick = () => selectStrategy(card, type, strategy);
+                optionsDiv.appendChild(card);
+            });
+        }
+
+        function selectStrategy(cardElement, type, strategy) {
+            // Remove previous selection
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select new strategy
+            cardElement.classList.add('selected');
+            gameState.selectedStrategy = { type, strategy };
+            
+            // Enable launch button
+            document.getElementById('launchBtn').disabled = false;
+            document.getElementById('launchBtn').textContent = 'Launch Strategy!';
+        }
+
+        function selectRandomStrategy() {
+            if (gameState.isProcessing) return;
+            
+            // If no strategy selected, select randomly
+            if (!gameState.selectedStrategy) {
+                const cards = document.querySelectorAll('.strategy-card');
+                const randomCard = cards[Math.floor(Math.random() * cards.length)];
+                const type = randomCard.dataset.type;
+                const strategy = JSON.parse(randomCard.dataset.strategy);
+                selectStrategy(randomCard, type, strategy);
+                return;
+            }
+            
+            launchBattle();
+        }
+
+        function launchBattle() {
+            if (gameState.isProcessing || !gameState.selectedStrategy) return;
+            
+            gameState.isProcessing = true;
+            document.getElementById('launchBtn').disabled = true;
+            
+            // Get competitor choice
+            const competitorChoice = getCompetitorChoice();
+            const competitorStrategy = competitorChoice === 'cooperative' ? 
+                strategyPairs[0].cooperative : strategyPairs[0].competitive;
+            
+            // Record choices
+            yourHistory.push(gameState.selectedStrategy.type);
+            competitorHistory.push(competitorChoice);
+            
+            // Show battle interface
+            const battleDiv = document.getElementById('battleResults');
+            battleDiv.style.display = 'block';
+            
+            document.getElementById('yourStrategy').textContent = gameState.selectedStrategy.strategy.name;
+            document.getElementById('competitorStrategy').textContent = competitorStrategy.name;
+            
+            // Countdown
+            let countdown = 3;
+            const countdownEl = document.getElementById('countdown');
+            const countdownInterval = setInterval(() => {
+                countdownEl.textContent = countdown > 0 ? countdown : 'Battle!';
+                countdown--;
+                
+                if (countdown < -1) {
+                    clearInterval(countdownInterval);
+                    showResults(competitorStrategy);
+                }
+            }, 800);
+        }
+
+        function showResults(competitorStrategy) {
+            const yourStrategy = gameState.selectedStrategy.strategy;
+            const customer = gameState.currentCustomer;
+            
+            // Calculate results
+            const yourValue = customer.value * yourStrategy.effect;
+            const yourProfit = yourValue - yourStrategy.cost;
+            
+            const competitorValue = customer.value * competitorStrategy.effect;
+            const competitorProfit = competitorValue - competitorStrategy.cost;
+            
+            // Determine winner
+            const winnerEl = document.getElementById('winner');
+            if (yourProfit > competitorProfit) {
+                winnerEl.textContent = '🎉 You Win This Round!';
+                winnerEl.className = 'winner-announcement winner-you';
+                gameState.yourScore++;
+            } else if (competitorProfit > yourProfit) {
+                winnerEl.textContent = '😤 Competitor Wins This Round!';
+                winnerEl.className = 'winner-announcement winner-competitor';
+                gameState.competitorScore++;
+            } else {
+                winnerEl.textContent = '🤝 Tie Round!';
+                winnerEl.className = 'winner-announcement winner-tie';
+            }
+            
+            // Update stats
+            updateStats(yourValue, competitorValue);
+            
+            // Auto-advance after delay
+            setTimeout(() => {
+                nextRound();
+            }, 3000);
+        }
+
+        function updateStats(yourValue, competitorValue) {
+            document.getElementById('yourScore').textContent = gameState.yourScore;
+            document.getElementById('competitorScore').textContent = gameState.competitorScore;
+            
+            // Calculate ratio (your average value vs competitor average value)
+            const ratio = competitorValue > 0 ? (yourValue / competitorValue) : 1;
+            document.getElementById('ratio').textContent = ratio.toFixed(1);
+        }
+
+        function nextRound() {
+            gameState.month++;
+            gameState.selectedStrategy = null;
+            gameState.isProcessing = false;
+            
+            // Update month
+            document.getElementById('month').textContent = gameState.month;
+            
+            // Hide battle results
+            document.getElementById('battleResults').style.display = 'none';
+            
+            // Generate new customer and strategies
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategies();
+            
+            // Reset launch button
+            document.getElementById('launchBtn').disabled = false;
+            document.getElementById('launchBtn').textContent = 'Launch Strategy!';
+        }
+
+        // Initialize game
+        function initGame() {
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategies();
+        }
+
+        // Start game
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

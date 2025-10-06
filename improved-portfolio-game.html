@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Portfolio Battle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 15px;
+            padding: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+            margin-bottom: 3px;
+        }
+        
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .main-game {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            min-height: 0;
+        }
+        
+        .customer-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .customer-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .customer-emoji {
+            font-size: 3em;
+            margin-bottom: 8px;
+        }
+        
+        .customer-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 3px;
+        }
+        
+        .customer-type {
+            color: #7f8c8d;
+            font-size: 0.8em;
+        }
+        
+        .customer-personality {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            margin: 8px 0;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .customer-stats {
+            flex: 1;
+            font-size: 0.85em;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .customer-value {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        
+        .strategy-panel {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .strategy-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .strategy-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+        
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .strategy-card:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .strategy-card.selected {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .strategy-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .strategy-name {
+            font-size: 1.05em;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+        
+        .strategy-cost {
+            font-size: 0.9em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        
+        .strategy-target {
+            font-size: 0.8em;
+            color: #3498db;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        
+        .strategy-effect {
+            font-size: 0.75em;
+            color: #27ae60;
+            margin-bottom: 4px;
+        }
+        
+        .strategy-risk {
+            font-size: 0.75em;
+            color: #e74c3c;
+        }
+        
+        .customer-portfolio {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            height: 140px;
+        }
+        
+        .portfolio-title {
+            font-size: 1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .portfolio-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            height: 90px;
+            padding: 5px 0;
+        }
+        
+        .portfolio-customer {
+            flex-shrink: 0;
+            width: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.75em;
+        }
+        
+        .portfolio-emoji {
+            font-size: 1.5em;
+            margin-bottom: 3px;
+        }
+        
+        .portfolio-months {
+            color: #f39c12;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        
+        .portfolio-revenue {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px 0;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .btn-launch {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-launch:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .battle-results {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .vs-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .player-section {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .vs-divider {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 0 15px;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .player-strategy {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.85em;
+        }
+        
+        .countdown {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        
+        .winner-announcement {
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .winner-you {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+        
+        .winner-competitor {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        
+        .winner-tie {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+        }
+        
+        /* Scrollbar styling */
+        .portfolio-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .portfolio-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        .portfolio-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>CRM Portfolio Battle</h1>
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-label">Month</div>
+                    <div class="stat-value" id="month">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Available Budget</div>
+                    <div class="stat-value" id="budget">$500</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Monthly Revenue</div>
+                    <div class="stat-value" id="revenue">$0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Your Score</div>
+                    <div class="stat-value" id="yourScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Competitor</div>
+                    <div class="stat-value" id="competitorScore">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-game">
+            <div class="customer-card">
+                <div class="customer-header">
+                    <div class="customer-emoji" id="customerEmoji">🛍️</div>
+                    <div class="customer-name" id="customerName">Bargain Hunters</div>
+                    <div class="customer-type" id="customerType">Price-conscious shoppers</div>
+                    <div class="customer-personality" id="customerPersonality">
+                        "I love deals and compare prices everywhere!"
+                    </div>
+                </div>
+                
+                <div class="customer-stats">
+                    <div class="stat-row">
+                        <span>Monthly Revenue:</span>
+                        <strong id="monthlyRev">$35</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Expected Lifespan:</span>
+                        <strong id="lifespan">4 months</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Base Value:</span>
+                        <strong id="baseValue">$140</strong>
+                    </div>
+                </div>
+                
+                <div class="customer-value">
+                    Potential Value: $<span id="customerValue">140</span>
+                </div>
+            </div>
+            
+            <div class="strategy-panel">
+                <div class="strategy-title">Choose Your Strategy</div>
+                
+                <div class="strategy-options" id="strategyOptions">
+                    <!-- Strategies will be generated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="customer-portfolio">
+            <div class="portfolio-title">Your Customer Portfolio (<span id="portfolioCount">0</span> active customers)</div>
+            <div class="portfolio-scroll" id="portfolioScroll">
+                <!-- Active customers will appear here -->
+            </div>
+        </div>
+        
+        <div>
+            <div class="battle-results" id="battleResults" style="display: none;">
+                <div class="vs-display">
+                    <div class="player-section">
+                        <div class="player-name">You</div>
+                        <div class="player-strategy" id="yourStrategy">-</div>
+                    </div>
+                    <div class="vs-divider">VS</div>
+                    <div class="player-section">
+                        <div class="player-name">Competitor</div>
+                        <div class="player-strategy" id="competitorStrategy">-</div>
+                    </div>
+                </div>
+                <div class="countdown" id="countdown"></div>
+                <div class="winner-announcement" id="winner"></div>
+            </div>
+            
+            <div class="game-controls">
+                <button class="btn btn-launch" id="launchBtn" onclick="selectRandomStrategy()">Launch Strategy!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            month: 1,
+            budget: 500,
+            monthlyRevenue: 0,
+            totalRevenue: 0,
+            yourScore: 0,
+            competitorScore: 0,
+            currentCustomer: null,
+            selectedStrategy: null,
+            isProcessing: false,
+            activeCustomers: []
+        };
+
+        // 6 Unique customer types with distinct personalities
+        const customerTypes = {
+            bargain_hunters: {
+                name: "Bargain Hunters",
+                type: "Price-conscious shoppers", 
+                emoji: "🛒",
+                personality: "I love deals and compare prices everywhere!",
+                baseMonthlyRev: 35,
+                baseLifespan: 4,
+                loyaltyFactor: 0.6, // Low loyalty, easily switch
+                pricesensitivity: 0.9 // Very price sensitive
+            },
+            tech_enthusiasts: {
+                name: "Tech Enthusiasts",
+                type: "Early adopters and gadget lovers",
+                emoji: "📱", 
+                personality: "I need the latest features and cutting-edge tech!",
+                baseMonthlyRev: 120,
+                baseLifespan: 6,
+                loyaltyFactor: 0.7, // Medium loyalty to innovation
+                pricesensitivity: 0.3 // Less price sensitive
+            },
+            busy_professionals: {
+                name: "Busy Professionals",
+                type: "Time-poor, value convenience",
+                emoji: "💼",
+                personality: "I'll pay extra for convenience and excellent service.",
+                baseMonthlyRev: 90,
+                baseLifespan: 8,
+                loyaltyFactor: 0.8, // High loyalty to good service
+                pricesensitivity: 0.4 // Moderate price sensitivity
+            },
+            family_buyers: {
+                name: "Family Buyers",
+                type: "Shopping for multiple people",
+                emoji: "👨‍👩‍👧‍👦",
+                personality: "I need reliable products that work for everyone.",
+                baseMonthlyRev: 75,
+                baseLifespan: 10,
+                loyaltyFactor: 0.9, // Very loyal when they trust you
+                priceS7ensitivity: 0.6 // Moderate price sensitivity
+            },
+            luxury_seekers: {
+                name: "Luxury Seekers", 
+                type: "Premium quality focus",
+                emoji: "💎",
+                personality: "I want the best quality, regardless of price.",
+                baseMonthlyRev: 200,
+                baseLifespan: 5,
+                loyaltyFactor: 0.5, // Low loyalty, always seeking better
+                priceSeAnxitivity: 0.1 // Very low price sensitivity
+            },
+            social_buyers: {
+                name: "Social Buyers",
+                type: "Influenced by trends and reviews",
+                emoji: "🌟",
+                personality: "I follow trends and trust peer recommendations.",
+                baseMonthlyRev: 60,
+                baseLifespan: 3,
+                loyaltyFactor: 0.4, // Very low loyalty, trend followers
+                priceSensitivity: 0.7 // Moderate-high price sensitivity
+            }
+        };
+
+        // Strategies tailored to customer personality types
+        const strategyLibrary = {
+            // For Bargain Hunters
+            bargain_hunters: [
+                {
+                    name: "💰 Flash Sale Campaign",
+                    cost: 150,
+                    target: "Perfect for Bargain Hunters",
+                    effect: "+40% revenue, attracts deal-seekers",
+                    risk: "May attract only price-focused customers",
+                    revenueMultiplier: 1.4,
+                    lifespanMultiplier: 0.9
+                },
+                {
+                    name: "🏷️ Loyalty Rewards Program", 
+                    cost: 250,
+                    target: "Builds repeat business",
+                    effect: "+60% lifespan, modest revenue boost",
+                    risk: "High upfront cost for price-sensitive customers",
+                    revenueMultiplier: 1.1,
+                    lifespanMultiplier: 1.6
+                }
+            ],
+            
+            // For Tech Enthusiasts
+            tech_enthusiasts: [
+                {
+                    name: "🚀 Innovation Showcase",
+                    cost: 300,
+                    target: "Perfect for Tech Enthusiasts", 
+                    effect: "+80% revenue from premium features",
+                    risk: "Expensive, may not work on other customer types",
+                    revenueMultiplier: 1.8,
+                    lifespanMultiplier: 1.2
+                },
+                {
+                    name: "📧 Feature Updates Program",
+                    cost: 180,
+                    target: "Keeps tech lovers engaged",
+                    effect: "+30% lifespan, steady revenue growth",
+                    risk: "Ongoing development costs",
+                    revenueMultiplier: 1.2,
+                    lifespanMultiplier: 1.3
+                }
+            ],
+            
+            // For Busy Professionals
+            busy_professionals: [
+                {
+                    name: "⏰ Premium Convenience Service",
+                    cost: 400,
+                    target: "Perfect for Busy Professionals",
+                    effect: "+50% revenue, +40% lifespan",
+                    risk: "Very expensive upfront investment", 
+                    revenueMultiplier: 1.5,
+                    lifespanMultiplier: 1.4
+                },
+                {
+                    name: "📞 Dedicated Support Line",
+                    cost: 200,
+                    target: "Values time-saving service",
+                    effect: "+25% revenue, extends loyalty",
+                    risk: "Ongoing service costs",
+                    revenueMultiplier: 1.25,
+                    lifespanMultiplier: 1.3
+                }
+            ],
+            
+            // For Family Buyers
+            family_buyers: [
+                {
+                    name: "👨‍👩‍👧‍👦 Family Bundle Deals",
+                    cost: 220,
+                    target: "Perfect for Family Buyers",
+                    effect: "+35% revenue from bulk purchasing",
+                    risk: "Lower margins due to bundling",
+                    revenueMultiplier: 1.35,
+                    lifespanMultiplier: 1.1
+                },
+                {
+                    name: "🛡️ Trust & Safety Program",
+                    cost: 280,
+                    target: "Builds family trust and loyalty",
+                    effect: "+70% lifespan, reliable customers", 
+                    risk: "Long payback period",
+                    revenueMultiplier: 1.15,
+                    lifespanMultiplier: 1.7
+                }
+            ],
+            
+            // For Luxury Seekers
+            luxury_seekers: [
+                {
+                    name: "👑 VIP Experience Program", 
+                    cost: 500,
+                    target: "Perfect for Luxury Seekers",
+                    effect: "+120% revenue from premium pricing",
+                    risk: "Extremely expensive, high expectations",
+                    revenueMultiplier: 2.2,
+                    lifespanMultiplier: 1.1
+                },
+                {
+                    name: "✨ Exclusive Access Tier",
+                    cost: 350,
+                    target: "Appeals to exclusivity desires", 
+                    effect: "+60% revenue, moderate loyalty boost",
+                    risk: "Must deliver on luxury promise",
+                    revenueMultiplier: 1.6,
+                    lifespanMultiplier: 1.2
+                }
+            ],
+            
+            // For Social Buyers  
+            social_buyers: [
+                {
+                    name: "📱 Influencer Partnership",
+                    cost: 180,
+                    target: "Perfect for Social Buyers",
+                    effect: "+45% revenue from social proof",
+                    risk: "Trend-dependent, short-term gains",
+                    revenueMultiplier: 1.45,
+                    lifespanMultiplier: 0.9
+                },
+                {
+                    name: "⭐ Community Building Program",
+                    cost: 250,
+                    target: "Creates peer connection",
+                    effect: "+30% revenue, builds social loyalty",
+                    risk: "Requires ongoing community management",
+                    revenueMultiplier: 1.3,
+                    lifespanMultiplier: 1.4
+                }
+            ]
+        };
+
+        // Enhanced competitor AI
+        let competitorHistory = [];
+        let yourHistory = [];
+        
+        function getCompetitorChoice(currentCustomerType) {
+            // Smarter AI that considers customer type and your previous moves
+            const strategies = strategyLibrary[currentCustomerType] || [];
+            if (strategies.length === 0) return Math.random() > 0.5 ? 0 : 1;
+            
+            if (yourHistory.length === 0) {
+                // Start with optimal strategy for customer type
+                return 0; // Usually pick the first (more targeted) strategy
+            }
+            
+            const yourLastChoice = yourHistory[yourHistory.length - 1];
+            const recentYourChoices = yourHistory.slice(-3);
+            const avgYourChoice = recentYourChoices.reduce((a,b) => a+b, 0) / recentYourChoices.length;
+            
+            // If you've been picking expensive strategies, competitor goes cheap
+            if (avgYourChoice < 0.3) {
+                return Math.random() > 0.3 ? 1 : 0; // Favor cheaper option
+            } else if (avgYourChoice > 0.7) {
+                return Math.random() > 0.3 ? 0 : 1; // Favor expensive option
+            }
+            
+            // Otherwise, tit-for-tat with some randomness
+            return Math.random() > 0.2 ? yourLastChoice : (1 - yourLastChoice);
+        }
+
+        function generateCustomer() {
+            const types = Object.keys(customerTypes);
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            const customerTemplate = customerTypes[randomType];
+            
+            const customer = {
+                ...customerTemplate,
+                id: randomType,
+                baseMonthlyRev: Math.round(customerTemplate.baseMonthlyRev * (0.8 + Math.random() * 0.4)),
+                baseLifespan: Math.max(1, Math.round(customerTemplate.baseLifespan * (0.7 + Math.random() * 0.6)))
+            };
+            
+            customer.baseValue = customer.baseMonthlyRev * customer.baseLifespan;
+            
+            return customer;
+        }
+
+        function displayCustomer(customer) {
+            document.getElementById('customerEmoji').textContent = customer.emoji;
+            document.getElementById('customerName').textContent = customer.name;
+            document.getElementById('customerType').textContent = customer.type;
+            document.getElementById('customerPersonality').textContent = `"${customer.personality}"`;
+            document.getElementById('monthlyRev').textContent = '$' + customer.baseMonthlyRev;
+            document.getElementById('lifespan').textContent = customer.baseLifespan + ' months';
+            document.getElementById('baseValue').textContent = '$' + customer.baseValue;
+            document.getElementById('customerValue').textContent = customer.baseValue;
+        }
+
+        function generateStrategies() {
+            const customerType = gameState.currentCustomer.id;
+            const strategies = strategyLibrary[customerType] || [];
+            
+            const optionsDiv = document.getElementById('strategyOptions');
+            optionsDiv.innerHTML = '';
+            
+            strategies.forEach((strategy, index) => {
+                const card = document.createElement('div');
+                card.className = 'strategy-card';
+                
+                if (strategy.cost > gameState.budget) {
+                    card.classList.add('disabled');
+                }
+                
+                card.dataset.index = index;
+                card.dataset.strategy = JSON.stringify(strategy);
+                
+                card.innerHTML = `
+                    <div class="strategy-name">${strategy.name}</div>
+                    <div class="strategy-cost">Cost: $${strategy.cost}</div>
+                    <div class="strategy-target">${strategy.target}</div>
+                    <div class="strategy-effect">✅ ${strategy.effect}</div>
+                    <div class="strategy-risk">⚠️ ${strategy.risk}</div>
+                `;
+                
+                card.onclick = () => selectStrategy(card, index, strategy);
+                optionsDiv.appendChild(card);
+            });
+        }
+
+        function selectStrategy(cardElement, index, strategy) {
+            if (cardElement.classList.contains('disabled')) return;
+            
+            document.querySelectorAll('.strategy-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            cardElement.classList.add('selected');
+            gameState.selectedStrategy = { index, strategy };
+            
+            document.getElementById('launchBtn').disabled = false;
+            document.getElementById('launchBtn').textContent = 'Launch Strategy!';
+        }
+
+        function selectRandomStrategy() {
+            if (gameState.isProcessing) return;
+            
+            if (!gameState.selectedStrategy) {
+                const cards = document.querySelectorAll('.strategy-card:not(.disabled)');
+                if (cards.length === 0) return;
+                
+                const randomCard = cards[Math.floor(Math.random() * cards.length)];
+                const index = parseInt(randomCard.dataset.index);
+                const strategy = JSON.parse(randomCard.dataset.strategy);
+                selectStrategy(randomCard, index, strategy);
+                return;
+            }
+            
+            launchBattle();
+        }
+
+        function launchBattle() {
+            if (gameState.isProcessing || !gameState.selectedStrategy) return;
+            
+            gameState.isProcessing = true;
+            document.getElementById('launchBtn').disabled = true;
+            
+            const competitorChoiceIndex = getCompetitorChoice(gameState.currentCustomer.id);
+            const competitorStrategies = strategyLibrary[gameState.currentCustomer.id] || [];
+            const competitorStrategy = competitorStrategies[competitorChoiceIndex] || competitorStrategies[0];
+            
+            yourHistory.push(gameState.selectedStrategy.index);
+            competitorHistory.push(competitorChoiceIndex);
+            
+            const battleDiv = document.getElementById('battleResults');
+            battleDiv.style.display = 'block';
+            
+            document.getElementById('yourStrategy').textContent = gameState.selectedStrategy.strategy.name;
+            document.getElementById('competitorStrategy').textContent = competitorStrategy?.name || 'Generic Strategy';
+            
+            let countdown = 3;
+            const countdownEl = document.getElementById('countdown');
+            const countdownInterval = setInterval(() => {
+                countdownEl.textContent = countdown > 0 ? countdown : 'Battle!';
+                countdown--;
+                
+                if (countdown < -1) {
+                    clearInterval(countdownInterval);
+                    showResults(competitorStrategy);
+                }
+            }, 800);
+        }
+
+        function showResults(competitorStrategy) {
+            const yourStrategy = gameState.selectedStrategy.strategy;
+            const customer = gameState.currentCustomer;
+            
+            // Apply strategy to NEW customer
+            const finalCustomer = {
+                ...customer,
+                emoji: customer.emoji,
+                name: customer.name,
+                monthlyRev: Math.round(customer.baseMonthlyRev * yourStrategy.revenueMultiplier),
+                lifespan: Math.round(customer.baseLifespan * yourStrategy.lifespanMultiplier),
+                totalGenerated: 0,
+                monthsRemaining: Math.round(customer.baseLifespan * yourStrategy.lifespanMultiplier),
+                acquisitionMonth: gameState.month,
+                customerType: customer.id
+            };
+            
+            finalCustomer.totalValue = finalCustomer.monthlyRev * finalCustomer.lifespan;
+            
+            // Apply strategy effects to existing portfolio
+            applyStrategyToPortfolio(yourStrategy);
+            
+            // Deduct cost and add new customer
+            gameState.budget -= yourStrategy.cost;
+            gameState.activeCustomers.push(finalCustomer);
+            
+            // Determine winner
+            const yourROI = finalCustomer.totalValue - yourStrategy.cost;
+            const competitorROI = customer.baseValue * 1.3; // Assume competitor gets decent results
+            
+            const winnerEl = document.getElementById('winner');
+            if (yourROI > competitorROI) {
+                winnerEl.textContent = '🎉 You Win This Round!';
+                winnerEl.className = 'winner-announcement winner-you';
+                gameState.yourScore++;
+            } else if (competitorROI > yourROI) {
+                winnerEl.textContent = '😤 Competitor Wins This Round!';
+                winnerEl.className = 'winner-announcement winner-competitor';
+                gameState.competitorScore++;
+            } else {
+                winnerEl.textContent = '🤝 Tie Round!';
+                winnerEl.className = 'winner-announcement winner-tie';
+            }
+            
+            updateStats();
+            
+            setTimeout(() => {
+                nextRound();
+            }, 3000);
+        }
+
+        function applyStrategyToPortfolio(strategy) {
+            gameState.activeCustomers.forEach(customer => {
+                const monthsWithYou = gameState.month - customer.acquisitionMonth;
+                const isLongTerm = monthsWithYou >= 3;
+                const sameCustomerType = customer.customerType === gameState.currentCustomer.id;
+                
+                // Stronger effects on same customer type
+                const effectMultiplier = sameCustomerType ? 1.0 : 0.3;
+                
+                if (strategy.name.includes('Flash Sale') || strategy.name.includes('Bundle')) {
+                    // Revenue boost strategies
+                    customer.monthlyRev = Math.round(customer.monthlyRev * (1 + (strategy.revenueMultiplier - 1) * effectMultiplier * 0.5));
+                } else if (strategy.name.includes('Loyalty') || strategy.name.includes('Trust')) {
+                    // Loyalty building strategies
+                    if (isLongTerm) {
+                        customer.monthsRemaining += Math.round(2 * effectMultiplier);
+                        customer.monthlyRev = Math.round(customer.monthlyRev * (1 + 0.1 * effectMultiplier));
+                    }
+                } else if (strategy.name.includes('Premium') || strategy.name.includes('VIP')) {
+                    // Premium strategies work better on high-value customers
+                    if (customer.monthlyRev >= 80) {
+                        customer.monthlyRev = Math.round(customer.monthlyRev * (1 + (strategy.revenueMultiplier - 1) * effectMultiplier * 0.7));
+                    }
+                }
+            });
+        }
+
+        function updateStats() {
+            // Calculate monthly revenue
+            gameState.monthlyRevenue = gameState.activeCustomers.reduce((total, customer) => {
+                return total + customer.monthlyRev;
+            }, 0);
+            
+            // Add to budget
+            gameState.budget += gameState.monthlyRevenue;
+            gameState.totalRevenue += gameState.monthlyRevenue;
+            
+            document.getElementById('budget').textContent = '$' + gameState.budget;
+            document.getElementById('revenue').textContent = '$' + gameState.monthlyRevenue;
+            document.getElementById('yourScore').textContent = gameState.yourScore;
+            document.getElementById('competitorScore').textContent = gameState.competitorScore;
+            
+            updatePortfolioDisplay();
+        }
+
+        function updatePortfolioDisplay() {
+            const portfolioScroll = document.getElementById('portfolioScroll');
+            portfolioScroll.innerHTML = '';
+            
+            gameState.activeCustomers.forEach((customer) => {
+                const monthsWithYou = gameState.month - (customer.acquisitionMonth || gameState.month);
+                const tenureLabel = monthsWithYou >= 3 ? '👑' : monthsWithYou <= 1 ? '🆕' : '';
+                
+                const customerDiv = document.createElement('div');
+                customerDiv.className = 'portfolio-customer';
+                
+                customerDiv.innerHTML = `
+                    <div class="portfolio-emoji">${customer.emoji}${tenureLabel}</div>
+                    <div class="portfolio-months">${customer.monthsRemaining}mo</div>
+                    <div class="portfolio-revenue">$${customer.monthlyRev}/mo</div>
+                `;
+                
+                portfolioScroll.appendChild(customerDiv);
+            });
+            
+            document.getElementById('portfolioCount').textContent = gameState.activeCustomers.length;
+        }
+
+        function nextRound() {
+            gameState.month++;
+            gameState.selectedStrategy = null;
+            gameState.isProcessing = false;
+            
+            // Age customers and remove expired ones
+            gameState.activeCustomers = gameState.activeCustomers.filter(customer => {
+                customer.monthsRemaining--;
+                customer.totalGenerated += customer.monthlyRev;
+                return customer.monthsRemaining > 0;
+            });
+            
+            document.getElementById('month').textContent = gameState.month;
+            document.getElementById('battleResults').style.display = 'none';
+            
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategies();
+            
+            document.getElementById('launchBtn').disabled = false;
+            document.getElementById('launchBtn').textContent = 'Launch Strategy!';
+            
+            updateStats();
+        }
+
+        function initGame() {
+            gameState.currentCustomer = generateCustomer();
+            displayCustomer(gameState.currentCustomer);
+            generateStrategies();
+            updateStats();
+        }
+
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

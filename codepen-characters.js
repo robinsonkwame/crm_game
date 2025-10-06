@@ -8,27 +8,27 @@ class CodePenCharacters {
     // Original CodePen color constants
     this.TAU = Math.PI * 2;
     
-    // Harmonious color palettes for character customization
+    // Professional, subtle color palettes for character customization
     this.colorPalettes = {
       kirby: {
-        body: ['#C25', '#E62', '#EA0', '#19F', '#4A9', '#A4C', '#C4A', '#92C'],
-        shoe: ['#37F', '#C25', '#EA0', '#4A9', '#A4C', '#654', '#876', '#543']
+        body: ['#d63384', '#6f42c1', '#6610f2', '#0d6efd', '#198754', '#fd7e14', '#dc3545', '#20c997'],
+        shoe: ['#495057', '#6c757d', '#adb5bd', '#343a40', '#212529', '#0d6efd', '#198754', '#fd7e14']
       },
       bear: {
-        body: ['#C25', '#E62', '#EA0', '#19F', '#4A9', '#A4C', '#C4A', '#92C'],
-        arms: ['#EA0', '#19F', '#C25', '#4A9', '#A4C', '#E62', '#C4A', '#92C'],
-        legs: ['#19F', '#C25', '#4A9', '#EA0', '#A4C', '#E62', '#C4A', '#92C']
+        body: ['#8b7355', '#a0845c', '#b8956b', '#c9a876', '#d4b483', '#6b5b73', '#7d6a88', '#8f799d'],
+        arms: ['#6b4423', '#7a4f2a', '#8b5a31', '#9c6538', '#ad703f', '#5a4a3a', '#6b5544', '#7c604e'],
+        legs: ['#4a4a4a', '#5a5a5a', '#6a6a6a', '#7a7a7a', '#8a8a8a', '#3a3a3a', '#2a2a2a', '#1a1a1a']
       },
       star: {
         colors: [
-          'hsl(45, 100%, 58%)',   // Gold
-          'hsl(120, 100%, 58%)',  // Green
-          'hsl(240, 100%, 58%)',  // Blue
-          'hsl(300, 100%, 58%)',  // Purple
-          'hsl(0, 100%, 58%)',    // Red
-          'hsl(180, 100%, 58%)',  // Cyan
-          'hsl(60, 100%, 58%)',   // Yellow
-          'hsl(210, 100%, 58%)'   // Sky blue
+          'hsl(45, 70%, 65%)',    // Warm gold
+          'hsl(160, 60%, 55%)',   // Sage green
+          'hsl(210, 65%, 60%)',   // Soft blue
+          'hsl(280, 55%, 65%)',   // Muted purple
+          'hsl(15, 70%, 60%)',    // Warm coral
+          'hsl(190, 50%, 60%)',   // Soft teal
+          'hsl(50, 60%, 70%)',    // Soft yellow
+          'hsl(220, 60%, 65%)'    // Periwinkle
         ]
       }
     };

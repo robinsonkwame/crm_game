@@ -9,10 +9,13 @@ class CRMGame {
         this.gameState = 'playing'; // playing, paused, gameOver
         this.mode = 'card'; // 'card' or 'side-scroll' (default to card)
         this.score = 0;
-        this.money = 1000;
+        this.money = 5000; // Updated to match new budget
+        this.quarterlyRevenue = 0;
+        this.totalMarketingCosts = 0;
         this.totalCLVGenerated = 0;
         this.customersServed = 0;
         this.avgSatisfaction = 0;
+        this.currentMonth = 1;
         
         // Customer management
         this.customers = [];
@@ -437,16 +440,23 @@ class CRMGame {
     }
     
     updateUI() {
-        document.getElementById('score').textContent = this.score;
+        // Update new dashboard elements
         document.getElementById('money').textContent = formatCurrency(this.money);
-        document.getElementById('satisfaction').textContent = this.avgSatisfaction.toFixed(1) + '%';
+        const revenueEl = document.getElementById('revenue');
+        if (revenueEl) revenueEl.textContent = formatCurrency(this.quarterlyRevenue || 0);
+        const costsEl = document.getElementById('marketingCosts');
+        if (costsEl) costsEl.textContent = formatCurrency(this.totalMarketingCosts || 0);
+        const ratioEl = document.getElementById('clvCacRatio');
+        if (ratioEl) ratioEl.textContent = this.calculateCLVCACRatio() + ':1';
+        const monthEl = document.getElementById('currentMonth');
+        if (monthEl) monthEl.textContent = this.getMonthName(this.currentMonth || 1);
     }
     
     updateCustomerInfo() {
-        const infoDiv = document.getElementById('customerInfo');
+        const infoDiv = document.getElementById('customerPersona');
         
         if (!this.selectedCustomer) {
-            infoDiv.innerHTML = '<p>Select a customer to see their details...</p>';
+            infoDiv.innerHTML = '<p>Analyzing behavior patterns...</p>';
             return;
         }
         
@@ -490,7 +500,7 @@ class CRMGame {
     }
     
     generatePowerUpButtons() {
-        const grid = document.getElementById('powerUpGrid');
+        const grid = document.getElementById('campaignGrid');
         
         Object.entries(POWER_UPS).forEach(([id, powerUp]) => {
             const button = document.createElement('button');
@@ -556,5 +566,18 @@ class CRMGame {
     
     togglePause() {
         this.gameState = this.gameState === 'playing' ? 'paused' : 'playing';
+    }
+    
+    calculateCLVCACRatio() {
+        if (!this.totalMarketingCosts || this.totalMarketingCosts === 0) return 0;
+        const avgCLV = this.totalCLVGenerated / Math.max(this.customersServed, 1);
+        const avgCAC = this.totalMarketingCosts / Math.max(this.customersServed, 1);
+        return avgCAC > 0 ? Math.round((avgCLV / avgCAC) * 10) / 10 : 0;
+    }
+    
+    getMonthName(monthNumber) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[(monthNumber - 1) % 12];
     }
 }
